@@ -172,7 +172,7 @@ color-scheme:light;background:var(--bg);color:var(--text);font:15px/1.5 Inter,sy
     add(v, title, flags);
     if (!a.runAt) v.appendChild(el("div", "ah-notice", "No audit run yet for this account. Ask to sync now; the audit runs after each sync."));
     else if (a.stale) v.appendChild(el("div", "ah-notice", "This data is over 12 hours old or was never synced. Ask to sync now for fresh numbers."));
-    if (current && a.ruleVersion && a.ruleVersion !== current) v.appendChild(el("div", "ah-notice", "This run used rules " + a.ruleVersion + "; the current rules are " + current + ". The next sync re-runs the audit."));
+    if (current && a.ruleVersion && a.ruleVersion !== current) v.appendChild(el("div", "ah-notice", "This run used rules " + a.ruleVersion + "; the current rules are " + current + ". Its findings, skip notes and reasons come from the older rules and may be out of date. The next sync re-runs the audit with the current rules."));
 
     var count = { pass: 0, fail: 0, unknown: 0, not_applicable: 0 };
     a.rules.forEach(function (r) { count[r.status]++; });
