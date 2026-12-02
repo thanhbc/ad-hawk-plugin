@@ -27,6 +27,26 @@ The first start downloads the local server (ad-hawk-local-0.4.2-darwin-arm64.tar
 this repo's releases, checks it against the sha256 in
 plugins/ad-hawk-local/runtime.json, and keeps it in ~/.ad-hawk/runtime/.
 
+## Install (Codex)
+
+Needs a Mac with Apple silicon, Node.js 20 or later (check with `node -v`) and
+the Codex CLI (tested with 0.153).
+
+```
+codex plugin marketplace add thanhbc/ad-hawk-plugin
+codex plugin add ad-hawk-local@ad-hawk
+```
+
+Start a new Codex session; `codex mcp list` should show `ad-hawk-local` as
+enabled. The first start downloads the same local server as Claude Code, so it
+needs an internet connection and can take a minute.
+
+In Codex, ask in plain words and Codex picks the matching skill. Start with
+"connect my Meta ad account" (or Google) and follow the sign-in steps, then
+ask "run the ad-hawk audit" or "what should I fix first". The AI review
+(findings) is tested in Claude Code only. Status changes stay off in Codex:
+the Codex plugin config does not set AD_HAWK_ENABLE_WRITES.
+
 ## License
 
 Copyright thanhbc. All rights reserved. The code here may be used to run the
