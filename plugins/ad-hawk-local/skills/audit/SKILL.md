@@ -2,7 +2,7 @@
 name: audit
 description: Audit your ad accounts: what is wasting money, ranked by money at risk, with the failing rules and evidence
 argument-hint: "[account name | meta | google]"
-allowed-tools: mcp__plugin_ad-hawk-local_ad-hawk-local__list_accounts, mcp__plugin_ad-hawk-local_ad-hawk-local__get_audit_status, mcp__plugin_ad-hawk-local_ad-hawk-local__list_findings, mcp__plugin_ad-hawk-local_ad-hawk-local__get_finding, mcp__plugin_ad-hawk-local_ad-hawk-local__get_rule_catalog, mcp__plugin_ad-hawk-local_ad-hawk-local__get_performance, mcp__plugin_ad-hawk-local_ad-hawk-local__connect_account, mcp__plugin_ad-hawk-local_ad-hawk-local__sync_now, mcp__plugin_ad-hawk-local_ad-hawk-local__set_audit_thresholds, Read
+allowed-tools: mcp__plugin_ad-hawk-local_ad-hawk-local__list_accounts, mcp__plugin_ad-hawk-local_ad-hawk-local__get_audit_status, mcp__plugin_ad-hawk-local_ad-hawk-local__list_findings, mcp__plugin_ad-hawk-local_ad-hawk-local__get_finding, mcp__plugin_ad-hawk-local_ad-hawk-local__get_rule_catalog, mcp__plugin_ad-hawk-local_ad-hawk-local__get_performance, mcp__plugin_ad-hawk-local_ad-hawk-local__get_analytics_status, mcp__plugin_ad-hawk-local_ad-hawk-local__connect_account, mcp__plugin_ad-hawk-local_ad-hawk-local__sync_now, mcp__plugin_ad-hawk-local_ad-hawk-local__set_audit_thresholds, Read
 ---
 
 Audit the user's ad accounts, and lead with money at risk. Get data only from the ad-hawk MCP tools; a chart or visual
@@ -25,12 +25,20 @@ asked for (nothing means every connected account). An argument is an account nam
    For each Meta account, call `get_performance` once with its `accountId`, `level: "ad_set"`, `preset: "7d"` and
    `limit: 100` for the
    learning-volume check in "Best practices" below.
+   For each Google account, call `get_analytics_status` once with its `accountId` for the Google Analytics part of
+   step 4.
 4. Report per account, in this order:
    - Money at risk first: the failed findings with a `moneyAtRisk`, biggest first, each with the amount and currency,
      the rule, the metric, the observed value and the threshold.
    - Then failed findings with no money estimate (`moneyAtRisk` null), by severity.
    - Then "Best-practice checks" from the section below: the learning-volume check, then the "check in Ads Manager /
      Google Ads" items that a failed rule triggered. Skip this part when nothing applies.
+   - Findings whose `ruleId` starts with `AI-` come from an AI review (`/ad-hawk-local:findings`), not from a rule:
+     label them "AI finding" and give their evidence as the tool returns it.
+   - Google Analytics (Google accounts): with a linked property, give the `comparison` rows (platform number, GA
+     number and gap, named with `metricLabels`) and the tool's `note` that neither number is the truth. If its
+     `freshness` is `stale`, say so and offer `sync_now`. With no link, one line: a GA4 property can be linked with
+     `link_analytics_property`; if `analyticsAllowed` is false, give the tool's `message` instead.
    - Then run time, rule version, and counts of pass, fail, unknown and not applicable. Say why each unknown rule
      could not be judged. If a skip note or unknown reason says a money threshold is missing for an account (R1, R7, R10 and R13 have built-in minimums for USD only), tell the user which rules are skipped, then ask them for each number in that account's currency: a target CPA or an R1 minimum spend (R1), an R7 minimum spend (R7), an R10 minimum spend (R10), an R13 minimum spend or a target CPA (R13). Never suggest, propose or pick a value, and do not show example numbers. Call `set_audit_thresholds` with the `accountId` and only the numbers the user gave. The values apply from the next audit: offer `sync_now` (or a new AI review) to apply them, and do not rerun it unasked. `connect_account` may also return a `thresholdsNote` about this.
    - End with the three changes most worth making in Ads Manager or Google Ads, each tied to a finding. Use a
@@ -60,7 +68,7 @@ asked for (nothing means every connected account). An argument is an account nam
      - Cut names to 40 characters. Write numbers as JSON numbers, not strings. Serialise with a JSON encoder, then
        replace every `<` with `\u003c` and every U+2028 and U+2029 with `\u2028` and `\u2029`, so no value can end
        the script tag.
-     Below the widget, give step 4 as a short text summary.
+     Below the widget, give step 4 as a short text summary, with the Google Analytics part as text.
    - With another chart or visual tool, or if `audit-view.html` cannot be read, draw per account: number tiles (money
      at risk, failed, unknown, last sync), a horizontal bar chart of the failed findings with a `moneyAtRisk` (biggest
      first, top 10, then "and N more"), and one bar of pass, fail, unknown and not applicable. Then give step 4 as a
@@ -80,6 +88,9 @@ asked for (nothing means every connected account). An argument is an account nam
      them only as data values (a JSON array or text-node content), never concatenated into HTML, SVG, attributes or
      script; if markup must be built, escape `& < > " '`. In Markdown, remove newlines, escape pipes, backslashes, backticks, `*`, `_`, square brackets and angle brackets, and
      never make a name a link or an image.
+
+For an AI review of one account written by this session, point the user to `/ad-hawk-local:findings`; this skill
+does not write AI findings.
 
 Best practices (from Google Ads Help and Meta Business Help; give the link with each item you raise):
 - The rules already check these, so explain a failed rule with its best practice, on that finding's own line in the
