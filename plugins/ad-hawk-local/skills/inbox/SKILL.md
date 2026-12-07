@@ -2,7 +2,7 @@
 name: inbox
 description: List the approval cards waiting for a decision, highest severity first
 argument-hint: "[account name | high | medium | low]"
-allowed-tools: mcp__plugin_ad-hawk-local_ad-hawk-local__list_accounts, mcp__plugin_ad-hawk-local_ad-hawk-local__list_approval_cards, mcp__plugin_ad-hawk-local_ad-hawk-local__get_finding, mcp__plugin_ad-hawk-local_ad-hawk-local__decide_approval_card, mcp__plugin_ad-hawk-local_ad-hawk-local__connect_account, mcp__plugin_ad-hawk-local_ad-hawk-local__sync_now
+allowed-tools: mcp__plugin_ad-hawk-local_ad-hawk-local__list_accounts, mcp__plugin_ad-hawk-local_ad-hawk-local__list_approval_cards, mcp__plugin_ad-hawk-local_ad-hawk-local__get_finding, mcp__plugin_ad-hawk-local_ad-hawk-local__get_analytics_status, mcp__plugin_ad-hawk-local_ad-hawk-local__decide_approval_card, mcp__plugin_ad-hawk-local_ad-hawk-local__connect_account, mcp__plugin_ad-hawk-local_ad-hawk-local__sync_now
 ---
 
 Show what is waiting for a decision among the approval cards, using only the ad-hawk MCP tools. The filter is what the
@@ -13,6 +13,10 @@ says which.
 2. Call `list_approval_cards` (pending by default) with `severity` or `accountId` as the filter asks.
 3. Group the cards by severity, high first. For each card give the account, the proposed change, the expected impact,
    the confidence and the finding behind it. Call `get_finding` only when a card's evidence needs explaining.
+   A finding whose `ruleId` starts with `AI-` comes from an AI review (`/ad-hawk-local:findings`), not from a rule:
+   say so on its card. When a Google card's evidence turns on conversions or revenue, `get_analytics_status` for
+   that account gives the Google Analytics comparison; quote it with the tool's `note` that neither number is the
+   truth, and say if its `freshness` is `stale`.
 4. Mark cards with `notInLatestRun: true` as stale: the newest audit no longer reports their finding, so they may be
    out of date. List them after the current cards.
 5. End with how many cards are pending and which ones to decide first, and remind the user that a decision only records
